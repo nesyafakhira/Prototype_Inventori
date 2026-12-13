@@ -9,6 +9,18 @@ USE db_inventori_gudang;
 DROP TABLE IF EXISTS barang_keluar;
 DROP TABLE IF EXISTS barang_masuk;
 DROP TABLE IF EXISTS data_barang;
+DROP TABLE IF EXISTS pengguna;
+
+-- Data akun pengguna internal (UC-05 Login dan hak akses per peran)
+CREATE TABLE pengguna (
+    id_pengguna   INT          NOT NULL AUTO_INCREMENT,
+    username      VARCHAR(50)  NOT NULL,
+    nama_lengkap  VARCHAR(100) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    peran         ENUM('admin_gudang', 'bagian_penjualan', 'kepala_gudang') NOT NULL,
+    PRIMARY KEY (id_pengguna),
+    CONSTRAINT uq_pengguna_username UNIQUE (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Bagian D1 Data Barang
 CREATE TABLE data_barang (
@@ -65,3 +77,12 @@ INSERT INTO data_barang (kode_barang, nama_barang, kategori, satuan, jumlah_stok
 ('TRM-001', 'Rantai Roda',                  'Transmisi',   'set',   12,  5),
 ('TRM-002', 'Gear Set Depan-Belakang',      'Transmisi',   'set',    4,  5),
 ('SPN-001', 'Shockbreaker Belakang',        'Suspensi',    'pcs',    7,  4);
+
+-- Akun contoh (password disimpan sebagai hash bcrypt, bukan teks asli)
+-- admin / admin123          -> Admin Gudang     (UC-01, UC-03)
+-- penjualan / penjualan123  -> Bagian Penjualan (UC-02)
+-- kepala / kepala123        -> Kepala Gudang    (UC-04)
+INSERT INTO pengguna (username, nama_lengkap, password_hash, peran) VALUES
+('admin',     'Andi Pratama',     '$2y$10$cfIxkt7loNK35BxdjV09MOCxgKslEWjDsX7MqOtmDXzypGI/9fHY2', 'admin_gudang'),
+('penjualan', 'Budi Santoso',     '$2y$10$A4gd1s5OAj.sUj4UjfIfSeTc7a/cYdYKnSOrk3QEhnKl0WwOtpKqq', 'bagian_penjualan'),
+('kepala',    'Citra Lestari',    '$2y$10$0UIuqrKv0MmjlSpAHB04JOopXAHYlw5zEOnQPLY9ZSoh0DVl7G2ae', 'kepala_gudang');

@@ -107,3 +107,22 @@ function ambil_riwayat_barang_masuk(mysqli $koneksi): array
 
     return mysqli_fetch_all(mysqli_query($koneksi, $sql), MYSQLI_ASSOC);
 }
+
+/** Data satu transaksi barang masuk untuk bukti penerimaan (UC-01 langkah 9-10). */
+function ambil_barang_masuk(mysqli $koneksi, int $noTransaksi): ?array
+{
+    $statement = mysqli_prepare(
+        $koneksi,
+        'SELECT bm.no_transaksi_masuk, bm.tanggal, bm.kode_barang, db.nama_barang, db.kategori, db.satuan,
+                bm.jumlah, bm.nama_pemasok, bm.no_surat_jalan
+         FROM barang_masuk AS bm
+         JOIN data_barang AS db ON db.kode_barang = bm.kode_barang
+         WHERE bm.no_transaksi_masuk = ?'
+    );
+    mysqli_stmt_bind_param($statement, 'i', $noTransaksi);
+    mysqli_stmt_execute($statement);
+    $baris = mysqli_fetch_assoc(mysqli_stmt_get_result($statement));
+    mysqli_stmt_close($statement);
+
+    return $baris ?: null;
+}

@@ -4,11 +4,13 @@ require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/includes/fungsi.php';
 require_once __DIR__ . '/includes/barang.php';
 require_once __DIR__ . '/includes/barang_keluar.php';
+require_once __DIR__ . '/includes/auth.php';
 
-mulai_sesi();
+$pengguna = wajib_login([PERAN_BAGIAN_PENJUALAN]);
 $koneksi = db_koneksi();
 
 $input = input_awal_barang_keluar();
+$input['nama_peminta'] = $pengguna['nama_lengkap'];
 $error = [];
 $statusPermintaan = null;
 
@@ -66,7 +68,7 @@ require __DIR__ . '/includes/header.php';
 
 <div class="mb-4">
     <h1 class="h3 mb-1">Barang Keluar</h1>
-    <p class="text-muted mb-0">Proses permintaan suku cadang dari Bagian Penjualan berdasarkan stok yang tersedia.</p>
+    <p class="text-muted mb-0">Ajukan permintaan suku cadang. Permintaan hanya disetujui jika stok gudang mencukupi.</p>
 </div>
 
 <?php if ($statusPermintaan !== null): ?>

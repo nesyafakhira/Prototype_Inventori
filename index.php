@@ -3,6 +3,16 @@
 require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/includes/fungsi.php';
 require_once __DIR__ . '/includes/barang.php';
+require_once __DIR__ . '/includes/auth.php';
+
+// index.php adalah pintu masuk aplikasi: arahkan ke login atau ke beranda peran masing-masing.
+$pengguna = pengguna_login();
+if ($pengguna === null) {
+    redirect('login.php');
+}
+if ($pengguna['peran'] !== PERAN_ADMIN_GUDANG) {
+    redirect(beranda_peran($pengguna['peran']));
+}
 
 $koneksi = db_koneksi();
 

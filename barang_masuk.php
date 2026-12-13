@@ -4,8 +4,9 @@ require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/includes/fungsi.php';
 require_once __DIR__ . '/includes/barang.php';
 require_once __DIR__ . '/includes/barang_masuk.php';
+require_once __DIR__ . '/includes/auth.php';
 
-mulai_sesi();
+$pengguna = wajib_login([PERAN_ADMIN_GUDANG]);
 $koneksi = db_koneksi();
 
 $input = input_awal_barang_masuk();
@@ -33,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $noTransaksi,
                 $input['kode_barang'],
                 (int) $input['jumlah']
-            ));
+            ), ['label' => 'Cetak bukti penerimaan', 'url' => 'bukti_penerimaan.php?no=' . $noTransaksi]);
             redirect('barang_masuk.php');
         } catch (Throwable $e) {
             error_log('Gagal menyimpan barang masuk: ' . $e->getMessage());
@@ -156,12 +157,13 @@ require __DIR__ . '/includes/header.php';
                     <th class="kolom-angka">Jumlah</th>
                     <th>Pemasok</th>
                     <th>No. Surat Jalan</th>
+                    <th class="text-end">Bukti</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($riwayatMasuk === []): ?>
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">Belum ada transaksi barang masuk.</td>
+                        <td colspan="8" class="text-center text-muted py-4">Belum ada transaksi barang masuk.</td>
                     </tr>
                 <?php endif; ?>
 
@@ -174,6 +176,10 @@ require __DIR__ . '/includes/header.php';
                         <td class="kolom-angka"><?= e($transaksi['jumlah'] . ' ' . $transaksi['satuan']) ?></td>
                         <td><?= e($transaksi['nama_pemasok']) ?></td>
                         <td><?= e($transaksi['no_surat_jalan']) ?></td>
+                        <td class="text-end">
+                            <a href="bukti_penerimaan.php?no=<?= e($transaksi['no_transaksi_masuk']) ?>"
+                               class="btn btn-sm btn-outline-primary">Cetak</a>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

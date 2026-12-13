@@ -106,18 +106,26 @@ function pesan_error(array $error, string $kolom): string
 function mulai_sesi(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        session_name('INVENTORI_SESI');
         session_start();
     }
 }
 
-function set_flash(string $tipe, string $pesan): void
+function set_flash(string $tipe, string $pesan, ?array $tautan = null): void
 {
     mulai_sesi();
 
     $tipeValid = ['success', 'danger', 'warning', 'info'];
     $_SESSION['flash'] = [
-        'tipe'  => in_array($tipe, $tipeValid, true) ? $tipe : 'info',
-        'pesan' => $pesan,
+        'tipe'   => in_array($tipe, $tipeValid, true) ? $tipe : 'info',
+        'pesan'  => $pesan,
+        'tautan' => $tautan,
     ];
 }
 
