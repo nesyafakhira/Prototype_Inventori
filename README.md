@@ -42,10 +42,10 @@ akan ditolak dan pengguna diarahkan kembali ke halaman perannya.
 | Use Case | Halaman | Isi |
 |----------|---------|-----|
 | UC-01 Kelola Barang Masuk | `barang_masuk.php`, `bukti_penerimaan.php` | Validasi data, pemeriksaan fisik Sesuai/Tidak Sesuai, tambah stok dalam satu DB transaction, riwayat, cetak bukti penerimaan |
-| UC-02 Kelola Barang Keluar | `barang_keluar.php` | Validasi, kunci baris stok (`SELECT ... FOR UPDATE`), tolak bila stok tidak cukup, kurangi stok, peringatan restok |
+| UC-02 Kelola Barang Keluar | `barang_keluar.php` | Nama peminta terisi dari akun, validasi, kunci baris stok (`SELECT ... FOR UPDATE`), tolak bila stok tidak cukup, kurangi stok, peringatan restok |
 | UC-03 Pantau Stok | `index.php` | Daftar stok, ringkasan, pencarian, filter Perlu Restok |
 | UC-04 Buat Laporan Stok dan Mutasi | `laporan.php` | Validasi periode, rekap masuk/keluar per barang, peringatan restok, rincian transaksi, cetak |
-| UC-05 Login | `login.php`, `logout.php` | Verifikasi akun, sesi, menu dan pembatasan akses sesuai peran |
+| UC-05 Login | `login.php`, `logout.php` | Verifikasi akun, kunci 15 menit setelah 5 kali gagal, sesi, menu dan pembatasan akses sesuai peran |
 | UC-06 Periksa Stok Minimum | `includes/fungsi.php` | Status Aman / Perlu Restok / Habis, dipakai UC-02, UC-03, UC-04 |
 
 ## Struktur Folder
@@ -61,6 +61,7 @@ Prototype_Inventori/
 ├── database.sql            Struktur tabel D1, D2, D3, pengguna + data contoh
 ├── config/                 Koneksi database (config.php tidak di-commit)
 ├── includes/               Fungsi validasi, akses data, autentikasi, laporan, layout
+├── tests/                  White box testing basis path (hanya lewat command line)
 └── assets/                 CSS dan Bootstrap
 ```
 
@@ -83,9 +84,20 @@ Prototype_Inventori/
 - `htmlspecialchars` untuk semua data yang ditampilkan.
 - Token CSRF pada setiap form (termasuk login dan logout).
 - Password di-hash dengan bcrypt; pesan login gagal tidak menyebut bagian yang salah.
+- Akun dikunci 15 menit setelah 5 kali login gagal berturut-turut.
+- `.htaccess` menolak akses langsung ke `database.sql`, `README.md`, `config/`, `includes/`, dan `tests/`.
 - ID sesi diganti saat login dan logout; cookie sesi `HttpOnly` dan `SameSite=Lax`.
 - CHECK constraint di database mencegah stok dan jumlah transaksi bernilai tidak valid.
 - Kredensial database disimpan di `config/config.php` yang tidak di-commit.
+
+## Pengujian White Box
+
+```
+php tests/whitebox.php --yes
+```
+
+Menjalankan 43 kasus basis path pada sembilan fungsi. Skrip membuat ulang database dari `database.sql`,
+jadi jalankan hanya pada database lokal.
 
 ## Batasan
 

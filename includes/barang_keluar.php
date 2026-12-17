@@ -16,7 +16,6 @@ function ambil_input_barang_keluar(array $sumber): array
         'tanggal'      => ambil_teks($sumber, 'tanggal'),
         'kode_barang'  => ambil_teks($sumber, 'kode_barang'),
         'jumlah'       => ambil_teks($sumber, 'jumlah'),
-        'nama_peminta' => ambil_teks($sumber, 'nama_peminta'),
     ];
 }
 

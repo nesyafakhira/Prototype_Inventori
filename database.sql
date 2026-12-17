@@ -13,11 +13,13 @@ DROP TABLE IF EXISTS pengguna;
 
 -- Data akun pengguna internal (UC-05 Login dan hak akses per peran)
 CREATE TABLE pengguna (
-    id_pengguna   INT          NOT NULL AUTO_INCREMENT,
-    username      VARCHAR(50)  NOT NULL,
-    nama_lengkap  VARCHAR(100) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    peran         ENUM('admin_gudang', 'bagian_penjualan', 'kepala_gudang') NOT NULL,
+    id_pengguna     INT          NOT NULL AUTO_INCREMENT,
+    username        VARCHAR(50)  NOT NULL,
+    nama_lengkap    VARCHAR(100) NOT NULL,
+    password_hash   VARCHAR(255) NOT NULL,
+    peran           ENUM('admin_gudang', 'bagian_penjualan', 'kepala_gudang') NOT NULL,
+    gagal_login     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    terkunci_sampai DATETIME         NULL DEFAULT NULL,
     PRIMARY KEY (id_pengguna),
     CONSTRAINT uq_pengguna_username UNIQUE (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -79,9 +81,7 @@ INSERT INTO data_barang (kode_barang, nama_barang, kategori, satuan, jumlah_stok
 ('SPN-001', 'Shockbreaker Belakang',        'Suspensi',    'pcs',    7,  4);
 
 -- Akun contoh (password disimpan sebagai hash bcrypt, bukan teks asli)
--- admin / admin123          -> Admin Gudang     (UC-01, UC-03)
--- penjualan / penjualan123  -> Bagian Penjualan (UC-02)
--- kepala / kepala123        -> Kepala Gudang    (UC-04)
+-- Username dan password contoh tercantum di README.md
 INSERT INTO pengguna (username, nama_lengkap, password_hash, peran) VALUES
 ('admin',     'Andi Pratama',     '$2y$10$cfIxkt7loNK35BxdjV09MOCxgKslEWjDsX7MqOtmDXzypGI/9fHY2', 'admin_gudang'),
 ('penjualan', 'Budi Santoso',     '$2y$10$A4gd1s5OAj.sUj4UjfIfSeTc7a/cYdYKnSOrk3QEhnKl0WwOtpKqq', 'bagian_penjualan'),

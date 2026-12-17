@@ -23,12 +23,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = mb_substr(ambil_teks($_POST, 'username'), 0, 50);
     $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
-    $akun = verifikasi_login(db_koneksi(), $username, $password);
+    $hasil = proses_login(db_koneksi(), $username, $password);
 
-    if ($akun === null) {
-        // Exc 4a UC-05: pesan umum tanpa menyebut bagian yang salah.
+    if ($hasil['status'] === 'terkunci') {
+        // Exc 6a dan 7b UC-05: akun terkunci karena terlalu banyak percobaan gagal.
+        $errorLogin = sprintf('Terlalu banyak percobaan login gagal. Coba lagi dalam %d menit.', $hasil['sisa_menit']);
+    } elseif ($hasil['status'] === 'gagal') {
+        // Exc 4a, 5a, dan 7a UC-05: pesan umum tanpa menyebut bagian yang salah.
         $errorLogin = 'Login gagal. Username atau password tidak valid.';
     } else {
+        $akun = $hasil['akun'];
         buat_sesi($akun);
         set_flash('success', 'Selamat datang, ' . $akun['nama_lengkap'] . ' (' . label_peran($akun['peran']) . ').');
         redirect(beranda_peran($akun['peran']));
@@ -68,20 +72,6 @@ require __DIR__ . '/includes/header.php';
 
                     <button type="submit" class="btn btn-primary w-100">Login</button>
                 </form>
-            </div>
-        </div>
-
-        <div class="card mt-3 border-0 bg-transparent">
-            <div class="card-body small text-muted px-1">
-                <div class="fw-semibold mb-1">Akun demo</div>
-                <dl class="row mb-0 akun-demo">
-                    <dt class="col-5 fw-normal">Admin Gudang</dt>
-                    <dd class="col-7 mb-1"><code>admin</code> / <code>admin123</code></dd>
-                    <dt class="col-5 fw-normal">Bagian Penjualan</dt>
-                    <dd class="col-7 mb-1"><code>penjualan</code> / <code>penjualan123</code></dd>
-                    <dt class="col-5 fw-normal">Kepala Gudang</dt>
-                    <dd class="col-7 mb-0"><code>kepala</code> / <code>kepala123</code></dd>
-                </dl>
             </div>
         </div>
     </div>

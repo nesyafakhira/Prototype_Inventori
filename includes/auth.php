@@ -11,8 +11,11 @@ const PERAN_ADMIN_GUDANG     = 'admin_gudang';
 const PERAN_BAGIAN_PENJUALAN = 'bagian_penjualan';
 const PERAN_KEPALA_GUDANG    = 'kepala_gudang';
 
+const BATAS_LOGIN_GAGAL  = 5;
+const MENIT_KUNCI_LOGIN  = 15;
+
 /**
- * Hak akses sesuai Tabel 6.3 dan langkah 6 UC-05:
+ * Hak akses per peran (BR-10):
  * Admin Gudang: UC-01, UC-03; Bagian Penjualan: UC-02; Kepala Gudang: UC-04.
  */
 function daftar_peran(): array
@@ -77,7 +80,8 @@ function cari_akun(mysqli $koneksi, string $username): ?array
 {
     $statement = mysqli_prepare(
         $koneksi,
-        'SELECT id_pengguna, username, nama_lengkap, password_hash, peran FROM pengguna WHERE username = ? LIMIT 1'
+        'SELECT id_pengguna, username, nama_lengkap, password_hash, peran
+         FROM pengguna WHERE username = ? LIMIT 1'
     );
     mysqli_stmt_bind_param($statement, 's', $username);
     mysqli_stmt_execute($statement);
@@ -87,26 +91,95 @@ function cari_akun(mysqli $koneksi, string $username): ?array
     return $akun ?: null;
 }
 
-/**
- * Langkah 4 UC-05: cari akun lalu verifikasiSandi().
- * Mengembalikan akun bila valid, null bila username atau password salah (tanpa membedakan keduanya).
- */
-function verifikasi_login(mysqli $koneksi, string $username, string $password): ?array
+/** Sisa masa kunci akun dalam menit (dibulatkan ke atas); 0 bila akun tidak terkunci. */
+function sisa_menit_kunci(mysqli $koneksi, int $idPengguna): int
 {
+    $statement = mysqli_prepare(
+        $koneksi,
+        'SELECT TIMESTAMPDIFF(SECOND, NOW(), terkunci_sampai) AS sisa_detik FROM pengguna WHERE id_pengguna = ?'
+    );
+    mysqli_stmt_bind_param($statement, 'i', $idPengguna);
+    mysqli_stmt_execute($statement);
+    $baris = mysqli_fetch_assoc(mysqli_stmt_get_result($statement));
+    mysqli_stmt_close($statement);
+
+    return max(0, (int) ceil((int) ($baris['sisa_detik'] ?? 0) / 60));
+}
+
+/**
+ * Menambah hitungan login gagal. Pada kegagalan kelima akun dikunci 15 menit dan hitungan kembali 0.
+ * Mengembalikan sisa masa kunci dalam menit (0 bila akun belum terkunci).
+ */
+function catat_login_gagal(mysqli $koneksi, int $idPengguna): int
+{
+    $batas = BATAS_LOGIN_GAGAL;
+    $menit = MENIT_KUNCI_LOGIN;
+
+    // terkunci_sampai ditulis lebih dulu karena membaca nilai gagal_login sebelum diubah.
+    $statement = mysqli_prepare(
+        $koneksi,
+        'UPDATE pengguna
+         SET terkunci_sampai = IF(gagal_login + 1 >= ?, NOW() + INTERVAL ? MINUTE, NULL),
+             gagal_login     = IF(gagal_login + 1 >= ?, 0, gagal_login + 1)
+         WHERE id_pengguna = ?'
+    );
+    mysqli_stmt_bind_param($statement, 'iiii', $batas, $menit, $batas, $idPengguna);
+    mysqli_stmt_execute($statement);
+    mysqli_stmt_close($statement);
+
+    return sisa_menit_kunci($koneksi, $idPengguna);
+}
+
+function reset_login_gagal(mysqli $koneksi, int $idPengguna): void
+{
+    $statement = mysqli_prepare(
+        $koneksi,
+        'UPDATE pengguna SET gagal_login = 0, terkunci_sampai = NULL WHERE id_pengguna = ?'
+    );
+    mysqli_stmt_bind_param($statement, 'i', $idPengguna);
+    mysqli_stmt_execute($statement);
+    mysqli_stmt_close($statement);
+}
+
+/**
+ * Langkah 4-8 UC-05: validasi kredensial, cari akun, periksa kunci, lalu verifikasi password.
+ * status: 'berhasil' (akun terisi), 'terkunci' (sisa_menit terisi), atau 'gagal' tanpa menyebut bagian yang salah.
+ */
+function proses_login(mysqli $koneksi, string $username, string $password): array
+{
+    $gagal = ['status' => 'gagal', 'akun' => null, 'sisa_menit' => 0];
+
     if ($username === '' || $password === '') {
-        return null;
+        return $gagal;
     }
 
     $akun = cari_akun($koneksi, $username);
-
-    if ($akun === null || !password_verify($password, $akun['password_hash'])) {
-        return null;
+    if ($akun === null) {
+        return $gagal;
     }
 
-    return $akun;
+    $idPengguna = (int) $akun['id_pengguna'];
+
+    $sisa = sisa_menit_kunci($koneksi, $idPengguna);
+    if ($sisa > 0) {
+        return ['status' => 'terkunci', 'akun' => null, 'sisa_menit' => $sisa];
+    }
+
+    if (!password_verify($password, $akun['password_hash'])) {
+        $sisa = catat_login_gagal($koneksi, $idPengguna);
+        if ($sisa > 0) {
+            return ['status' => 'terkunci', 'akun' => null, 'sisa_menit' => $sisa];
+        }
+
+        return $gagal;
+    }
+
+    reset_login_gagal($koneksi, $idPengguna);
+
+    return ['status' => 'berhasil', 'akun' => $akun, 'sisa_menit' => 0];
 }
 
-/** Langkah 5 UC-05: buatSesi(akun) dan tentukan peran. */
+/** Langkah 9 UC-05: buatSesi(idPengguna, peran). */
 function buat_sesi(array $akun): void
 {
     mulai_sesi();

@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $input = ambil_input_barang_keluar($_POST);
+    $input['nama_peminta'] = $pengguna['nama_lengkap']; // selalu dari akun, kiriman formulir diabaikan
     $error = validasi_barang_keluar($koneksi, $input);
 
     if ($error !== []) {
@@ -116,9 +117,10 @@ require __DIR__ . '/includes/header.php';
 
                 <div class="col-md-8">
                     <label for="nama_peminta" class="form-label">Nama Peminta (Bagian Penjualan)</label>
-                    <input type="text" id="nama_peminta" name="nama_peminta" maxlength="100" required
-                           class="form-control<?= kelas_error($error, 'nama_peminta') ?>"
+                    <input type="text" id="nama_peminta" readonly
+                           class="form-control bg-light<?= kelas_error($error, 'nama_peminta') ?>"
                            value="<?= e($input['nama_peminta']) ?>">
+                    <div class="form-text">Terisi otomatis dari akun yang sedang login.</div>
                     <?= pesan_error($error, 'nama_peminta') ?>
                 </div>
             </div>
