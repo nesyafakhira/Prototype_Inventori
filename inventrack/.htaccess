@@ -1,0 +1,14 @@
+# Dipakai bila folder ini diletakkan di htdocs (XAMPP). Hanya aset publik dan index.php
+# yang dapat dibuka; berkas lain seperti .env, log, dan kode program tidak dilayani.
+<IfModule mod_rewrite.c>
+    Options -MultiViews -Indexes
+    RewriteEngine On
+
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(assets/.+|favicon\.ico|robots\.txt)$ public/$1 [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

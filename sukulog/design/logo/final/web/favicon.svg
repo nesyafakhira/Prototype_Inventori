@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
-  <title id="title">sukulog</title>
-  <rect width="256" height="256" rx="56" fill="#173B53"/>
-  <g transform="translate(38.40 38.40) scale(0.7)" fill="#E0A23D">
-    <path fill-rule="evenodd" d="M223.8 120.6Q228.0 128.0 223.8 135.4L182.2 207.2Q178.0 214.6 169.5 214.6L86.5 214.6Q78.0 214.6 73.8 207.2L32.2 135.4Q28.0 128.0 32.2 120.6L73.7 48.8Q78.0 41.4 86.5 41.4L169.5 41.4Q178.0 41.4 182.2 48.8Z M83 128A45 45 0 1 0 173 128A45 45 0 1 0 83 128Z"/>
-  </g>
-</svg>
