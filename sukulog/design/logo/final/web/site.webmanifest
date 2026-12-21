@@ -1,0 +1,27 @@
+{
+  "name": "sukulog - Sistem Informasi Inventori Gudang",
+  "short_name": "sukulog",
+  "lang": "id",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#173B53",
+  "theme_color": "#13232f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

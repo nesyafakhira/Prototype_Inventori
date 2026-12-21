@@ -3,7 +3,7 @@
 @section('judul', 'Stok Minimum')
 
 @section('content')
-    <div class="mb-4">
+    <div class="page-head mb-4">
         <h1 class="h3 mb-1">Stok Minimum</h1>
         <p class="text-muted mb-0">Daftar barang yang perlu restok atau habis beserta kekurangan stoknya.</p>
     </div>

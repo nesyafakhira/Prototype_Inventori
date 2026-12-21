@@ -12,8 +12,8 @@
         <div class="card-body p-4 p-md-5">
             <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
                 <div>
-                    <div class="fw-bold fs-5">Gudang Suku Cadang Kendaraan</div>
-                    <div class="text-muted small">Sistem Informasi Inventori Gudang</div>
+                    <div class="fw-bold fs-5">{{ config('app.name') }}</div>
+                    <div class="text-muted small">Sistem Informasi Inventori Gudang Suku Cadang Kendaraan</div>
                 </div>
                 <div class="text-end">
                     <div class="fw-bold fs-5">BUKTI PENERIMAAN BARANG</div>

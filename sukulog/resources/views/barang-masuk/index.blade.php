@@ -3,7 +3,7 @@
 @section('judul', 'Barang Masuk')
 
 @section('content')
-    <div class="mb-4">
+    <div class="page-head mb-4">
         <h1 class="h3 mb-1">Barang Masuk</h1>
         <p class="text-muted mb-0">Catat suku cadang dari pemasok setelah diperiksa Admin Gudang.</p>
     </div>
@@ -95,7 +95,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 d-flex gap-2">
+                <div class="mt-4 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-primary">Simpan Barang Masuk</button>
                     <a href="{{ route('barang-masuk.index') }}" class="btn btn-outline-secondary">Batal</a>
                 </div>

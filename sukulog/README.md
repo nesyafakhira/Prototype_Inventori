@@ -5,7 +5,7 @@ Aplikasi web inventori gudang suku cadang kendaraan berbasis **Laravel 13**, **P
 ## Fitur Utama
 
 - Login berbasis peran dengan proteksi CSRF dan pembatasan percobaan login.
-- Manajemen stok barang, pencarian, filter status, dan halaman stok minimum.
+- Manajemen stok barang, pencarian langsung saat mengetik dengan debounce, filter status, dan halaman stok minimum.
 - Pencatatan barang masuk beserta pembuatan batch stok dan cetak bukti penerimaan.
 - Permintaan barang keluar dengan pengurangan stok FIFO per batch.
 - Laporan stok & mutasi per periode, peringatan restok, rincian transaksi, dan mode cetak.

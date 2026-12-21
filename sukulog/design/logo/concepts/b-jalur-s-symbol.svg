@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">sukulog concept B v3 — Jalur S</title>
+  <path fill="#111111" fill-rule="evenodd" d="M72 16 H184 A56 56 0 0 1 240 72 V184 A56 56 0 0 1 184 240 H72 A56 56 0 0 1 16 184 V72 A56 56 0 0 1 72 16 Z M58 48 H198 V148 H98 V168 H198 V208 H58 V108 H158 V88 H58 Z"/>
+  <rect x="115" y="115" width="26" height="26" rx="6" fill="#111111"/>
+</svg>

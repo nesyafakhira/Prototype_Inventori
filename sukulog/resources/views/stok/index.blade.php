@@ -3,7 +3,7 @@
 @section('judul', 'Daftar Barang')
 
 @section('content')
-    <div class="mb-4">
+    <div class="page-head mb-4">
         <h1 class="h3 mb-1">Daftar Barang</h1>
         <p class="text-muted mb-0">Informasi stok suku cadang terkini di gudang.</p>
     </div>
@@ -45,11 +45,13 @@
         </div>
     @endif
 
-    <form method="get" action="{{ route('stok.index') }}" class="row g-2 mb-3">
+    <form method="get" action="{{ route('stok.index') }}" class="row g-2 mb-3 filter-bar"
+          id="form-cari-stok" data-live-search>
         <div class="col-md-6">
             <label for="cari" class="visually-hidden">Cari barang</label>
             <input type="search" id="cari" name="cari" class="form-control" maxlength="100"
-                   placeholder="Cari kode, nama, atau kategori" value="{{ $kataKunci }}">
+                   placeholder="Cari kode, nama, atau kategori" value="{{ $kataKunci }}"
+                   autocomplete="off" aria-controls="hasil-stok">
         </div>
         <div class="col-md-3">
             <label for="status" class="visually-hidden">Filter status</label>
@@ -68,43 +70,11 @@
         </div>
     </form>
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>No</th>
-                        <th>Kode</th>
-                        <th>Nama Suku Cadang</th>
-                        <th>Kategori</th>
-                        <th>Satuan</th>
-                        <th class="kolom-angka">Stok</th>
-                        <th class="kolom-angka">Stok Min.</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($daftarBarang as $barang)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td class="fw-semibold">{{ $barang->kode_barang }}</td>
-                            <td>{{ $barang->nama_barang }}</td>
-                            <td>{{ $barang->kategori }}</td>
-                            <td>{{ $barang->satuan }}</td>
-                            <td class="kolom-angka">{{ $barang->jumlah_stok }}</td>
-                            <td class="kolom-angka">{{ $barang->stok_minimum }}</td>
-                            <td><x-status-badge :status="$barang->statusStok()" /></td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">Tidak ada barang yang sesuai pencarian.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer small text-muted">
-            Menampilkan {{ $daftarBarang->count() }} dari {{ $ringkasan['total_barang'] }} barang.
-        </div>
+    <div id="hasil-stok" aria-live="polite">
+        @include('stok._hasil')
     </div>
 @endsection
+
+@push('skrip')
+    <script src="{{ asset('assets/js/stok-cari.js') }}"></script>
+@endpush

@@ -127,6 +127,34 @@ it('mengabaikan filter status yang tidak dikenal', function (mixed $nilaiStatus)
     'array' => [['aman']],
 ]);
 
+it('mengembalikan sebagian hasil pencarian untuk pencarian langsung', function (): void {
+    siapkanTigaStatusBarang();
+    $admin = AkunPengguna::factory()->adminGudang()->create();
+
+    $this->actingAs($admin)
+        ->get(route('stok.index', ['cari' => 'Filter', 'partial' => 1]))
+        ->assertOk()
+        ->assertSee('Filter Oli')
+        ->assertSee('Menampilkan 1 dari 3 barang.')
+        ->assertDontSee('Oli Mesin 10W-40')
+        ->assertDontSee('Minyak Rem DOT 4')
+        ->assertDontSee('<!DOCTYPE html>', false)
+        ->assertDontSee('<nav', false);
+});
+
+it('menyertakan penanda dan skrip pencarian langsung di halaman daftar barang', function (): void {
+    siapkanTigaStatusBarang();
+    $admin = AkunPengguna::factory()->adminGudang()->create();
+
+    $this->actingAs($admin)
+        ->get(route('stok.index'))
+        ->assertOk()
+        ->assertSee('id="form-cari-stok"', false)
+        ->assertSee('id="hasil-stok"', false)
+        ->assertSee('data-live-search', false)
+        ->assertSee('assets/js/stok-cari.js', false);
+});
+
 it('menggabungkan pencarian dan filter status', function (): void {
     siapkanTigaStatusBarang();
     $admin = AkunPengguna::factory()->adminGudang()->create();

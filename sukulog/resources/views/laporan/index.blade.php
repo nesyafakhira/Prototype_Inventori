@@ -4,7 +4,7 @@
 
 @section('content')
     @if ($cetak)
-        <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 d-print-none">
             <a href="{{ route('laporan.index', [
                 'tanggal_awal' => $laporan['periode']['tanggal_awal'],
                 'tanggal_akhir' => $laporan['periode']['tanggal_akhir'],
@@ -12,7 +12,7 @@
             <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Laporan</button>
         </div>
     @else
-        <div class="mb-4">
+        <div class="page-head mb-4">
             <h1 class="h3 mb-1">Laporan Stok dan Mutasi</h1>
             <p class="text-muted mb-0">
                 Rekap stok terkini, mutasi barang masuk dan keluar per periode, serta peringatan restok.
@@ -46,7 +46,7 @@
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="col-md-4 d-flex gap-2 tombol-periode">
+                    <div class="col-md-4 d-flex flex-wrap gap-2 tombol-periode">
                         <button type="submit" class="btn btn-primary flex-grow-1">Tampilkan Laporan</button>
                         <a href="{{ route('laporan.index', [
                             'tanggal_awal' => $laporan['periode']['tanggal_awal'],

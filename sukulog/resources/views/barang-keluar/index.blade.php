@@ -3,7 +3,7 @@
 @section('judul', 'Barang Keluar')
 
 @section('content')
-    <div class="mb-4">
+    <div class="page-head mb-4">
         <h1 class="h3 mb-1">Barang Keluar</h1>
         <p class="text-muted mb-0">Ajukan permintaan suku cadang. Permintaan hanya disetujui jika stok gudang mencukupi.</p>
     </div>
@@ -65,7 +65,7 @@
                     Permintaan hanya disetujui jika jumlah tidak melebihi stok terkini di gudang.
                 </div>
 
-                <div class="mt-3 d-flex gap-2">
+                <div class="mt-3 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-primary">Proses Permintaan</button>
                     <a href="{{ route('barang-keluar.index') }}" class="btn btn-outline-secondary">Batal</a>
                 </div>
