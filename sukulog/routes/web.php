@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Peran;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KeluarController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MasukController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\StokMinimumController;
@@ -46,5 +47,5 @@ Route::middleware(['auth', 'peran:bagian_penjualan'])->group(function (): void {
 });
 
 Route::middleware(['auth', 'peran:kepala_gudang'])->group(function (): void {
-    Route::view('/laporan', 'placeholder', ['judul' => 'Laporan Stok & Mutasi'])->name('laporan.index');
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
 });

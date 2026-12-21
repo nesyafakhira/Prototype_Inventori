@@ -54,7 +54,7 @@ it('menampilkan halaman barang keluar dengan nama peminta dari akun login', func
         ->assertSee('PLM-001')
         ->assertSee('Oli Mesin 10W-40')
         ->assertSee('Budi Santoso')
-        ->assertSee('action="' . route('barang-keluar.store') . '"', false)
+        ->assertSee('action="'.route('barang-keluar.store').'"', false)
         ->assertSee('name="_token"', false);
 });
 
@@ -114,7 +114,7 @@ it('memberi peringatan saat stok setelah keluar menjadi perlu restok atau habis'
         'warning',
         sprintf(
             'Disetujui: barang keluar No. %d tercatat. Stok PLM-001 berkurang %d, sisa %d. '
-            . 'Stok barang ini sekarang berada pada atau di bawah batas minimum dan perlu restok.',
+            .'Stok barang ini sekarang berada pada atau di bawah batas minimum dan perlu restok.',
             $keluar->no_transaksi_keluar,
             $jumlah,
             $sisaStok,
@@ -176,6 +176,7 @@ it('memvalidasi input barang keluar dengan pesan Indonesia', function (array $ov
 })->with([
     'tanggal wajib' => [['tanggal' => ''], 'tanggal', 'Tanggal wajib diisi.'],
     'tanggal format' => [['tanggal' => '10-12-2026'], 'tanggal', 'Format tanggal tidak valid.'],
+    'tanggal kalender tidak ada' => [['tanggal' => '2026-02-30'], 'tanggal', 'Format tanggal tidak valid.'],
     'tanggal masa depan' => [['tanggal' => now()->addDay()->toDateString()], 'tanggal', 'Tanggal tidak boleh melebihi hari ini.'],
     'kode barang wajib' => [['kode_barang' => ''], 'kode_barang', 'Pilih barang yang diminta.'],
     'kode barang tidak terdaftar' => [['kode_barang' => 'XXX-999'], 'kode_barang', 'Barang tidak terdaftar di data barang.'],

@@ -55,7 +55,7 @@ it('menampilkan halaman barang masuk dengan formulir dan riwayat', function (): 
         ->assertSee('Oli Mesin 10W-40')
         ->assertSee('CV Maju Bersama')
         ->assertSee('SJ-100')
-        ->assertSee('action="' . route('barang-masuk.store') . '"', false)
+        ->assertSee('action="'.route('barang-masuk.store').'"', false)
         ->assertSee('name="_token"', false)
         ->assertSee('Cetak');
 });
@@ -113,7 +113,7 @@ it('menolak penerimaan dengan hasil pemeriksaan tidak sesuai tanpa mengubah stok
         ->assertSessionHas(
             'danger',
             'Penerimaan ditolak karena hasil pemeriksaan tidak sesuai. '
-            . 'Transaksi tidak dicatat dan stok tidak berubah.',
+            .'Transaksi tidak dicatat dan stok tidak berubah.',
         );
 
     expect(BarangMasuk::query()->count())->toBe(0)
@@ -147,6 +147,7 @@ it('memvalidasi input barang masuk dengan pesan Indonesia', function (array $ove
 })->with([
     'tanggal wajib' => [['tanggal' => ''], 'tanggal', 'Tanggal wajib diisi.'],
     'tanggal format' => [['tanggal' => '10-12-2026'], 'tanggal', 'Format tanggal tidak valid.'],
+    'tanggal kalender tidak ada' => [['tanggal' => '2026-02-30'], 'tanggal', 'Format tanggal tidak valid.'],
     'tanggal masa depan' => [['tanggal' => now()->addDay()->toDateString()], 'tanggal', 'Tanggal tidak boleh melebihi hari ini.'],
     'kode barang wajib' => [['kode_barang' => ''], 'kode_barang', 'Pilih barang yang diterima.'],
     'kode barang tidak terdaftar' => [['kode_barang' => 'XXX-999'], 'kode_barang', 'Barang tidak terdaftar di data barang.'],

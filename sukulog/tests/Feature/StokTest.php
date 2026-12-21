@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\StatusStok;
 use App\Models\AkunPengguna;
 use App\Models\DataBarang;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,7 +98,7 @@ it('memfilter daftar berdasarkan status stok', function (string $status, array $
     $this->actingAs($admin)
         ->get(route('stok.index', ['status' => $status]))
         ->assertOk()
-        ->assertViewHas('filterStatus', \App\Enums\StatusStok::from($status))
+        ->assertViewHas('filterStatus', StatusStok::from($status))
         ->assertViewHas(
             'daftarBarang',
             static fn ($daftarBarang): bool => $daftarBarang->pluck('kode_barang')->all() === $kodeDiharapkan,

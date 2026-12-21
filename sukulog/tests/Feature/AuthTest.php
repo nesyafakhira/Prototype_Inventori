@@ -31,7 +31,7 @@ it('menampilkan halaman login dengan form dan token CSRF untuk guest', function 
         ->assertSee('name="username"', false)
         ->assertSee('name="password"', false)
         ->assertSee('name="_token"', false)
-        ->assertSee('action="' . route('login.store') . '"', false);
+        ->assertSee('action="'.route('login.store').'"', false);
 });
 
 it('mengarahkan pengguna yang sudah login dari halaman login ke beranda perannya', function (): void {
@@ -131,6 +131,21 @@ it('memvalidasi username dan password wajib diisi dengan pesan Indonesia', funct
     $this->assertGuest();
 });
 
+it('menolak login saat hanya username atau password yang kosong', function (array $input, string $kolom, string $pesan): void {
+    buatAkun('admin', 'admin123', Peran::AdminGudang);
+
+    $this->from(route('login'))
+        ->post(route('login.store'), $input)
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors([$kolom => $pesan])
+        ->assertSessionDoesntHaveErrors(array_values(array_diff(['username', 'password'], [$kolom])));
+
+    $this->assertGuest();
+})->with([
+    'username kosong' => [['username' => '', 'password' => 'admin123'], 'username', 'Username wajib diisi.'],
+    'password kosong' => [['username' => 'admin', 'password' => ''], 'password', 'Password wajib diisi.'],
+]);
+
 it('menolak username lebih dari 50 karakter', function (): void {
     $response = $this->from(route('login'))->post(route('login.store'), [
         'username' => str_repeat('a', 51),
@@ -212,15 +227,18 @@ it('mengizinkan login kembali setelah masa kunci 15 menit berakhir', function ()
 it('mereset hitungan gagal login saat login berhasil', function (): void {
     $akun = buatAkun('admin', 'admin123', Peran::AdminGudang);
 
-    $this->from(route('login'))->post(route('login.store'), ['username' => 'admin', 'password' => 'salah']);
-    $this->from(route('login'))->post(route('login.store'), ['username' => 'admin', 'password' => 'salah']);
+    for ($percobaan = 1; $percobaan <= 3; $percobaan++) {
+        $this->from(route('login'))->post(route('login.store'), ['username' => 'admin', 'password' => 'salah']);
+    }
 
-    expect($akun->fresh()->gagal_login)->toBe(2);
+    expect($akun->fresh()->gagal_login)->toBe(3)
+        ->and($akun->fresh()->terkunci_sampai)->toBeNull();
 
     $this->post(route('login.store'), ['username' => 'admin', 'password' => 'admin123'])
         ->assertRedirect(route('stok.index'));
 
-    expect($akun->fresh()->gagal_login)->toBe(0);
+    expect($akun->fresh()->gagal_login)->toBe(0)
+        ->and($akun->fresh()->terkunci_sampai)->toBeNull();
 });
 
 it('meregenerasi ID session setelah login berhasil', function (): void {
@@ -282,7 +300,7 @@ it('menampilkan form logout dengan token CSRF di layout aplikasi', function (): 
     $this->actingAs($admin)
         ->get(route('stok.index'))
         ->assertOk()
-        ->assertSee('action="' . route('logout') . '"', false)
+        ->assertSee('action="'.route('logout').'"', false)
         ->assertSee('name="_token"', false)
         ->assertSee('Andi Pratama');
 });

@@ -81,7 +81,7 @@ final class KeluarController
                 ->with(
                     'danger',
                     'Transaksi gagal disimpan karena kesalahan sistem. '
-                    . 'Tidak ada data maupun stok yang berubah.',
+                    .'Tidak ada data maupun stok yang berubah.',
                 );
         }
 

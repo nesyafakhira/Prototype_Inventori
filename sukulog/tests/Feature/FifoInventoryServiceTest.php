@@ -12,6 +12,8 @@ use App\Models\PemakaianBatch;
 use App\Services\Dto\CatatBarangMasukData;
 use App\Services\Dto\ProsesBarangKeluarData;
 use App\Services\FifoInventoryService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -211,6 +213,76 @@ it('melempar StokTidakCukupException dan rollback tanpa perubahan saat stok kura
         ->and($batch->fresh()->jumlah_sisa)->toBe(10)
         ->and($barang->fresh()->jumlah_stok)->toBe(10)
         ->and(totalSisaBatch('PLM-001'))->toBe($barang->fresh()->jumlah_stok)
+        ->and(DB::transactionLevel())->toBe($levelTransaksiAwal);
+});
+
+it('menolak barang keluar yang tidak ditemukan saat diproses tanpa mengubah data', function (): void {
+    $service = new FifoInventoryService;
+    $levelTransaksiAwal = DB::transactionLevel();
+
+    try {
+        $service->prosesBarangKeluar(new ProsesBarangKeluarData(
+            tanggal: '2026-12-10',
+            kodeBarang: 'XXX-999',
+            jumlah: 1,
+            namaPeminta: 'Budi Santoso',
+        ));
+        $this->fail('Seharusnya melempar ModelNotFoundException.');
+    } catch (ModelNotFoundException) {
+        expect(true)->toBeTrue();
+    }
+
+    expect(BarangKeluar::query()->count())->toBe(0)
+        ->and(PemakaianBatch::query()->count())->toBe(0)
+        ->and(DB::transactionLevel())->toBe($levelTransaksiAwal);
+});
+
+it('mengembalikan transaksi saat nama peminta melebihi batas kolom', function (): void {
+    $barang = siapkanBarangFifo('PLM-001', 10, 5);
+    $batch = buatBatchFifo('PLM-001', '2026-12-01', 10);
+    $service = new FifoInventoryService;
+    $levelTransaksiAwal = DB::transactionLevel();
+
+    try {
+        $service->prosesBarangKeluar(new ProsesBarangKeluarData(
+            tanggal: '2026-12-10',
+            kodeBarang: 'PLM-001',
+            jumlah: 2,
+            namaPeminta: str_repeat('A', 150),
+        ));
+        $this->fail('Seharusnya melempar QueryException karena data terlalu panjang.');
+    } catch (QueryException) {
+        expect(true)->toBeTrue();
+    }
+
+    expect(BarangKeluar::query()->count())->toBe(0)
+        ->and(PemakaianBatch::query()->count())->toBe(0)
+        ->and($batch->fresh()->jumlah_sisa)->toBe(10)
+        ->and($barang->fresh()->jumlah_stok)->toBe(10)
+        ->and(DB::transactionLevel())->toBe($levelTransaksiAwal);
+});
+
+it('menolak barang masuk dengan kode barang yang tidak terdaftar lewat foreign key tanpa mengubah stok', function (): void {
+    siapkanBarangFifo('PLM-001', 10, 5);
+    $service = new FifoInventoryService;
+    $levelTransaksiAwal = DB::transactionLevel();
+
+    try {
+        $service->catatBarangMasuk(new CatatBarangMasukData(
+            tanggal: '2026-12-15',
+            kodeBarang: 'XXX-999',
+            jumlah: 5,
+            namaPemasok: 'CV Sumber Jaya',
+            noSuratJalan: 'SJ-001',
+        ));
+        $this->fail('Seharusnya melempar QueryException karena foreign key.');
+    } catch (QueryException) {
+        expect(true)->toBeTrue();
+    }
+
+    expect(BarangMasuk::query()->count())->toBe(0)
+        ->and(BatchStok::query()->count())->toBe(0)
+        ->and(DataBarang::query()->findOrFail('PLM-001')->jumlah_stok)->toBe(10)
         ->and(DB::transactionLevel())->toBe($levelTransaksiAwal);
 });
 

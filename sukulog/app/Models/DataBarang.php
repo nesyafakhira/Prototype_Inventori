@@ -81,7 +81,7 @@ class DataBarang extends Model
             return $query;
         }
 
-        $pola = '%' . trim($kataKunci) . '%';
+        $pola = '%'.trim($kataKunci).'%';
 
         return $query->where(function (Builder $q) use ($pola): void {
             $q->where('kode_barang', 'like', $pola)

@@ -38,7 +38,7 @@ return new class extends Migration
         );
         DB::statement(
             'ALTER TABLE `batch_stok` ADD CONSTRAINT `chk_batch_stok_jumlah_sisa` '
-            . 'CHECK (`jumlah_sisa` >= 0 AND `jumlah_sisa` <= `jumlah_awal`)'
+            .'CHECK (`jumlah_sisa` >= 0 AND `jumlah_sisa` <= `jumlah_awal`)'
         );
     }
 

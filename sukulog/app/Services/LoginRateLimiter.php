@@ -14,7 +14,7 @@ final class LoginRateLimiter
 
     public function kunci(string $username, string $ip): string
     {
-        return 'login:' . hash('sha256', mb_strtolower(trim($username)) . '|' . $ip);
+        return 'login:'.hash('sha256', mb_strtolower(trim($username)).'|'.$ip);
     }
 
     public function terlaluBanyak(string $kunci): bool

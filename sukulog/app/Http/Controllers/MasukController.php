@@ -51,7 +51,7 @@ final class MasukController
                 ->with(
                     'danger',
                     'Penerimaan ditolak karena hasil pemeriksaan tidak sesuai. '
-                    . 'Transaksi tidak dicatat dan stok tidak berubah.',
+                    .'Transaksi tidak dicatat dan stok tidak berubah.',
                 );
         }
 
@@ -73,7 +73,7 @@ final class MasukController
                 ->with(
                     'danger',
                     'Transaksi gagal disimpan karena kesalahan sistem. '
-                    . 'Tidak ada data maupun stok yang berubah.',
+                    .'Tidak ada data maupun stok yang berubah.',
                 );
         }
 

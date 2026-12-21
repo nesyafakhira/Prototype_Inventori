@@ -23,8 +23,8 @@ return new class extends Migration
         });
 
         DB::statement(
-            "ALTER TABLE `akun_pengguna` ADD CONSTRAINT `chk_akun_pengguna_peran` "
-            . "CHECK (`peran` IN ('admin_gudang', 'bagian_penjualan', 'kepala_gudang'))"
+            'ALTER TABLE `akun_pengguna` ADD CONSTRAINT `chk_akun_pengguna_peran` '
+            ."CHECK (`peran` IN ('admin_gudang', 'bagian_penjualan', 'kepala_gudang'))"
         );
     }
 
