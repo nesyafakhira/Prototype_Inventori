@@ -81,4 +81,15 @@ body {
     tr, .kartu-ringkasan {
         break-inside: avoid;
     }
+
+    .brand-mark {
+    display: inline-flex;
+    align-items: center;
+}
+
+.brand-logo {
+    height: 32px; /* sesuaikan dengan tinggi navbar/header */
+    width: auto;
+    display: block;
+}
 }

@@ -648,6 +648,17 @@ body {
     }
 }
 
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+}
+
+.brand-logo {
+    height: 32px; /* sesuaikan dengan tinggi navbar/header */
+    width: auto;
+    display: block;
+}
+
 .btn-close {
     opacity: 0.55;
     transition: opacity 150ms ease;

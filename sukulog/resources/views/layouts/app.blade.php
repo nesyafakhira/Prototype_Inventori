@@ -24,12 +24,7 @@
         <div class="container">
             <a class="navbar-brand app-brand" href="{{ $tautanBrand }}">
                 <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/>
-                        <path d="m4 7.5 8 4.5 8-4.5"/>
-                        <path d="M12 12v9"/>
-                    </svg>
+                    <img src="{{ asset('images/sukulog-wordmark.svg') }}" alt="" class="brand-logo">
                 </span>
                 <span>{{ config('app.name') }}</span>
             </a>
