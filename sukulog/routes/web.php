@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Enums\Peran;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KeluarController;
+use App\Http\Controllers\MasukController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\StokMinimumController;
 use App\Models\AkunPengguna;
@@ -33,11 +35,14 @@ Route::post('/logout', [AuthController::class, 'destroy'])
 Route::middleware(['auth', 'peran:admin_gudang'])->group(function (): void {
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::get('/stok/minimum', [StokMinimumController::class, 'index'])->name('stok.minimum');
-    Route::view('/barang-masuk', 'placeholder', ['judul' => 'Barang Masuk'])->name('barang-masuk.index');
+    Route::get('/barang-masuk', [MasukController::class, 'index'])->name('barang-masuk.index');
+    Route::post('/barang-masuk', [MasukController::class, 'store'])->name('barang-masuk.store');
+    Route::get('/barang-masuk/{barangMasuk}/bukti', [MasukController::class, 'bukti'])->name('barang-masuk.bukti');
 });
 
 Route::middleware(['auth', 'peran:bagian_penjualan'])->group(function (): void {
-    Route::view('/barang-keluar', 'placeholder', ['judul' => 'Permintaan Barang Keluar'])->name('barang-keluar.index');
+    Route::get('/barang-keluar', [KeluarController::class, 'index'])->name('barang-keluar.index');
+    Route::post('/barang-keluar', [KeluarController::class, 'store'])->name('barang-keluar.store');
 });
 
 Route::middleware(['auth', 'peran:kepala_gudang'])->group(function (): void {
