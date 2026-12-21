@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# sukulog — Sistem Informasi Inventori Gudang Suku Cadang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web inventori gudang suku cadang kendaraan berbasis **Laravel 13**, **PHP 8.4**, dan **MariaDB** (kompatibel MySQL). Pencatatan stok memakai metode **FIFO (First In, First Out)** dengan transaksi database dan penguncian baris untuk menjaga konsistensi stok.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Login berbasis peran dengan proteksi CSRF dan pembatasan percobaan login.
+- Manajemen stok barang, pencarian, filter status, dan halaman stok minimum.
+- Pencatatan barang masuk beserta pembuatan batch stok dan cetak bukti penerimaan.
+- Permintaan barang keluar dengan pengurangan stok FIFO per batch.
+- Laporan stok & mutasi per periode, peringatan restok, rincian transaksi, dan mode cetak.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prasyarat
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.4 dengan ekstensi `pdo_mysql`, `mysqli`, `mbstring`, `openssl`, dan ekstensi standar Laravel.
+- Composer 2.x.
+- MariaDB / MySQL yang berjalan lokal (misalnya lewat XAMPP).
+- Tidak memerlukan Node.js/npm; aset CSS/JS sudah tersedia di `public/assets`.
 
-## Learning Laravel
+## Instalasi Lokal
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Jalankan dari folder `sukulog/`:
 
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env
+# Windows PowerShell: Copy-Item .env.example .env
 
-php artisan boost:install
+# Buat database `sukulog` dan `sukulog_testing` di MariaDB/MySQL,
+# lalu sesuaikan DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_DATABASE di .env bila perlu.
+
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka `http://127.0.0.1:8000` di browser. File `.env` bersifat lokal dan sudah di-ignore oleh `.gitignore`; jangan commit kredensial atau `APP_KEY` asli.
 
-## Contributing
+## Akun Demo
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Seeder membuat 3 akun berikut:
 
-## Code of Conduct
+| Username | Password | Peran | Nama | Akses Utama |
+| --- | --- | --- | --- | --- |
+| `admin` | `admin123` | Admin Gudang | Andi Pratama | Daftar Barang, Stok Minimum, Barang Masuk |
+| `penjualan` | `penjualan123` | Bagian Penjualan | Budi Santoso | Permintaan Barang Keluar |
+| `kepala` | `kepala123` | Kepala Gudang | Citra Lestari | Laporan Stok & Mutasi |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Ringkasan Alur FIFO
 
-## Security Vulnerabilities
+- **Barang masuk (Admin Gudang):** penerimaan hanya disimpan jika hasil pemeriksaan fisik `Sesuai`. Dalam satu transaksi database, aplikasi menyimpan `barang_masuk`, membuat baris `batch_stok` baru (`jumlah_awal = jumlah_sisa = jumlah`), mengunci baris `data_barang` dengan `SELECT ... FOR UPDATE`, lalu menambah `jumlah_stok`.
+- **Barang keluar (Bagian Penjualan):** nama peminta selalu diambil dari akun yang sedang login. Dalam satu transaksi database, aplikasi mengunci baris `data_barang`, menolak permintaan jika stok tidak cukup tanpa mengubah data, lalu mengambil stok dari `batch_stok` berurutan `tanggal_masuk` lalu `id` (FIFO) dengan penguncian baris. Setiap potongan dicatat di `pemakaian_batch`, transaksi dicatat di `barang_keluar`, dan `jumlah_stok` dikurangi.
+- **Invariant stok:** total `batch_stok.jumlah_sisa` untuk suatu barang selalu sama dengan `data_barang.jumlah_stok`.
+- **Status stok:** `jumlah_stok = 0` → **Habis**; `jumlah_stok <= stok_minimum` → **Perlu Restok**; selain itu → **Aman**.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Verifikasi
 
-## License
+Jalankan dari folder `sukulog/`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+vendor/bin/pint --test
+```
+
+Catatan:
+
+- `php artisan test` memakai database `sukulog_testing` sesuai `phpunit.xml` dan menjalankan `RefreshDatabase`; pastikan database tersebut ada dan hanya berisi data uji.
+- `php artisan migrate:fresh --seed` akan mengosongkan database pengembangan `sukulog` lalu mengisi ulang data awal dan akun demo.
